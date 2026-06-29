@@ -1,0 +1,383 @@
+/* ===========================
+   RESET
+=========================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+/* ===========================
+   BODY
+=========================== */
+
+body{
+
+    background:#eef2f7;
+
+    color:#222;
+
+    min-height:100vh;
+
+}
+
+/* ===========================
+   HEADER
+=========================== */
+
+header{
+
+    background:#006633;
+
+    color:white;
+
+    text-align:center;
+
+    padding:20px;
+
+    box-shadow:0 3px 10px rgba(0,0,0,.2);
+
+}
+
+header h1{
+
+    font-size:32px;
+
+    margin-bottom:8px;
+
+}
+
+header p{
+
+    font-size:18px;
+
+}
+
+/* ===========================
+   MAIN CONTAINER
+=========================== */
+
+.container{
+
+    width:95%;
+
+    max-width:1400px;
+
+    margin:30px auto;
+
+    background:white;
+
+    padding:25px;
+
+    border-radius:12px;
+
+    box-shadow:0 5px 20px rgba(0,0,0,.12);
+
+}
+
+/* ===========================
+   TABLE
+=========================== */
+
+table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    margin-bottom:20px;
+
+}
+
+table th{
+
+    background:#006633;
+
+    color:white;
+
+    padding:12px;
+
+    border:1px solid #ddd;
+
+}
+
+table td{
+
+    border:1px solid #ddd;
+
+    padding:8px;
+
+    text-align:center;
+
+}
+
+/* ===========================
+   INPUTS
+=========================== */
+
+input{
+
+    width:100%;
+
+    padding:8px;
+
+    border:1px solid #ccc;
+
+    border-radius:6px;
+
+    outline:none;
+
+}
+
+input:focus{
+
+    border-color:#006633;
+
+}
+/* Course Name Input */
+td input[type="text"]{
+    min-width:200px;
+    width:100%;
+}
+/* ===========================
+   BUTTONS
+=========================== */
+
+.buttons{
+
+    display:flex;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+    margin-bottom:20px;
+
+}
+
+button{
+
+    background:#006633;
+
+    color:white;
+
+    border:none;
+
+    padding:12px 18px;
+
+    border-radius:6px;
+
+    cursor:pointer;
+
+    transition:.3s;
+
+    font-size:15px;
+
+}
+
+button:hover{
+
+    background:#00884d;
+
+}
+
+/* ===========================
+   SUMMARY SECTION
+=========================== */
+
+.summary{
+
+    margin-top:20px;
+
+    background:#f8f9fa;
+
+    border:2px solid #006633;
+
+    border-radius:10px;
+
+    padding:20px;
+
+}
+
+.summary h2{
+
+    color:#006633;
+
+    margin-top:15px;
+
+    font-size:30px;
+
+}
+
+.summary h3{
+
+    margin:10px 0;
+
+    color:#333;
+
+}
+
+/* ===========================
+   CGPA SECTION
+=========================== */
+
+hr{
+
+    margin:35px 0;
+
+}
+
+.container h2{
+
+    margin-bottom:15px;
+
+}
+
+#previousCGPA,
+#previousCH{
+
+    margin-bottom:15px;
+
+}
+
+/* ===========================
+   DELETE BUTTON
+=========================== */
+
+td button{
+
+    background:#d32f2f;
+
+    padding:8px 12px;
+
+}
+
+td button:hover{
+
+    background:#b71c1c;
+
+}
+
+/* ===========================
+   TABLE HOVER
+=========================== */
+
+tbody tr:hover{
+
+    background:#f1fff6;
+
+}
+
+/* ===========================
+   INPUT EFFECT
+=========================== */
+
+input:hover{
+
+    border-color:#006633;
+
+}
+
+/* ===========================
+   SCROLL TABLE
+=========================== */
+
+.container{
+
+    overflow-x:auto;
+
+}
+
+/* ===========================
+   MOBILE RESPONSIVE
+=========================== */
+
+@media(max-width:900px){
+
+table{
+
+    font-size:13px;
+
+}
+
+th,td{
+
+    padding:6px;
+
+}
+
+button{
+
+    width:100%;
+
+}
+
+header h1{
+
+    font-size:24px;
+
+}
+
+header p{
+
+    font-size:15px;
+
+}
+
+.summary h2{
+
+    font-size:24px;
+
+}
+
+}
+
+@media(max-width:600px){
+
+.container{
+
+    padding:15px;
+
+}
+
+input{
+
+    font-size:14px;
+
+}
+
+button{
+
+    font-size:14px;
+
+}
+
+}
+
+/* ===========================
+   FOOTER READY
+=========================== */
+
+footer{
+
+    text-align:center;
+
+    padding:20px;
+
+    color:#666;
+
+}
+
+/* ===========================
+   SMOOTH ANIMATION
+=========================== */
+
+button,
+input,
+table{
+
+    transition:.3s;
+
+}
