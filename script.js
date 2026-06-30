@@ -1,386 +1,220 @@
-// ==============================
-// UE GPA Calculator Pro
-// Part 1
-// ==============================
-
-const tableBody = document.getElementById("tableBody");
-
-// Add New Subject
-function addRow() {
-
-tableBody.innerHTML += `
-
-<tr>
-
-<td>
-<input type="text" placeholder="Course Name">
-</td>
-
-<td>
-<input
-type="number"
-class="ch"
-value="3"
-min="1"
-max="6"
-oninput="calculateGPA()">
-</td>
-
-<td>
-<input
-type="number"
-class="mid"
-value="0"
-min="0"
-max="20"
-oninput="calculateRow(this)">
-</td>
-
-<td>
-<input
-type="number"
-class="sessional"
-value="0"
-min="0"
-max="20"
-oninput="calculateRow(this)">
-</td>
-
-<td>
-<input
-type="number"
-class="practical"
-value="0"
-min="0"
-max="20"
-oninput="calculateRow(this)">
-</td>
-
-<td>
-<input
-type="number"
-class="final"
-value="0"
-min="0"
-max="40"
-oninput="calculateRow(this)">
-</td>
-
-<td class="total">0</td>
-
-<td class="grade">-</td>
-
-<td class="gp">0.00</td>
-
-<td class="qp">0.00</td>
-
-<td>
-
-<button onclick="deleteRow(this)">
-
-Delete
-
-</button>
-
-</td>
-
-</tr>
-
-`;
-
-saveData();
-
-}
-
-// Delete Subject
-
-function deleteRow(button){
-
-button.parentElement.parentElement.remove();
-
-calculateGPA();
-
-saveData();
-
-}
-
-// Calculate Row
-
-function calculateRow(input){
-
-let row=input.parentElement.parentElement;
-
-let mid=Number(row.querySelector(".mid").value);
-
-let ses=Number(row.querySelector(".sessional").value);
-
-let prac=Number(row.querySelector(".practical").value);
-
-let fin=Number(row.querySelector(".final").value);
-
-let total=mid+ses+prac+fin;
-
-row.querySelector(".total").innerHTML=total;
-
-// Grade
-
-let grade="";
-
-let gp=0;
-
-if(total>=90){
-
-grade="A+";
-gp=4.00;
-
-}
-
-else if(total>=85){
-
-grade="A";
-gp=3.75;
-
-}
-
-else if(total>=80){
-
-grade="A-";
-gp=3.50;
-
-}
-
-else if(total>=75){
-
-grade="B+";
-gp=3.25;
-
-}
-
-else if(total>=70){
-
-grade="B";
-gp=3.00;
-
-}
-
-else if(total>=65){
-
-grade="B-";
-gp=2.75;
-
-}
-
-else if(total>=60){
-
-grade="C+";
-gp=2.50;
-
-}
-
-else if(total>=55){
-
-grade="C";
-gp=2.00;
-
-}
-
-else if(total>=50){
-
-grade="D";
-gp=1.00;
-
-}
-
-else{
-
-grade="F";
-gp=0.00;
-
-}
-
-row.querySelector(".grade").innerHTML=grade;
-
-row.querySelector(".gp").innerHTML=gp.toFixed(2);
-
-let ch=Number(row.querySelector(".ch").value);
-
-row.querySelector(".qp").innerHTML=(gp*ch).toFixed(2);
-
-calculateGPA();
-
-saveData();
-
-}
-
-// ==============================
-// UE GPA Calculator Pro
-// Part 2
-// ==============================
-
-// Calculate GPA
-
-function calculateGPA(){
-
-let rows=document.querySelectorAll("#tableBody tr");
-
-let totalCH=0;
-
-let totalQP=0;
-
-rows.forEach(row=>{
-
-let ch=Number(row.querySelector(".ch").value);
-
-let qp=Number(row.querySelector(".qp").innerHTML);
-
-totalCH+=ch;
-
-totalQP+=qp;
+document.addEventListener('DOMContentLoaded', () => {
+
+    const taskInput = document.getElementById('taskInput');
+    const dueDate = document.getElementById('dueDate');
+    const dueTime = document.getElementById('dueTime');
+    const priority = document.getElementById('priority');
+    const category = document.getElementById('category');
+    const addTaskBtn = document.getElementById('addTaskBtn');
+    const taskList = document.getElementById('taskList');
+    const searchTask = document.getElementById('searchTask');
+    const filterTasks = document.getElementById('filterTasks');
+    const clearAllBtn = document.getElementById('clearAll');
+    const taskCount = document.getElementById('taskCount');
+    const progressBar = document.getElementById('progressBar');
+    const darkModeToggle = document.getElementById('darkModeToggle');
+    const reminderSound = document.getElementById('reminderSound');
+
+    const totalTasksEl = document.getElementById('totalTasks');
+    const completedTasksEl = document.getElementById('completedTasks');
+    const pendingTasksEl = document.getElementById('pendingTasks');
+
+    let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+
+    const categoryColors = {
+        Personal:'#4facfe',
+        Work:'#ff5e62',
+        Study:'#7b2ff7',
+        Other:'#888'
+    };
+
+    // ===== Dark Mode =====
+    if(localStorage.getItem('darkMode') === 'on'){
+        document.body.classList.add('dark');
+        darkModeToggle.innerHTML = '<i class="fa-solid fa-sun"></i>';
+    }
+
+    darkModeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('darkMode', isDark ? 'on' : 'off');
+        darkModeToggle.innerHTML = isDark
+            ? '<i class="fa-solid fa-sun"></i>'
+            : '<i class="fa-solid fa-moon"></i>';
+    });
+
+    function saveTasks() {
+        localStorage.setItem('tasks', JSON.stringify(tasks));
+    }
+
+    function renderTasks(filter = 'all', search = '') {
+        taskList.innerHTML = '';
+
+        let filteredTasks = tasks.filter(task => {
+            const matchesSearch = task.text.toLowerCase().includes(search.toLowerCase());
+            const matchesFilter =
+                filter === 'all' ? true :
+                filter === 'completed' ? task.completed :
+                !task.completed;
+            return matchesSearch && matchesFilter;
+        });
+
+        filteredTasks.forEach(task => {
+            const li = document.createElement('li');
+            li.dataset.id = task.id;
+            li.classList.add(`priority-${task.priority}`);
+
+            const catColor = categoryColors[task.category] || '#888';
+
+            li.innerHTML = `
+                <span class="task-text ${task.completed ? 'completed' : ''}">
+                    <span class="tag" style="background:${catColor}">${task.category}</span>
+                    ${task.text}
+                    <span class="task-meta">
+                        ${task.dueDate ? `📅 ${task.dueDate}` : ''}
+                        ${task.dueTime ? `⏰ ${task.dueTime}` : ''}
+                        ⚡ ${task.priority}
+                    </span>
+                </span>
+                <div class="actions">
+                    <button class="edit-btn">Edit</button>
+                    <button class="done-btn">${task.completed ? 'Undo' : 'Done'}</button>
+                    <button class="delete-btn">Delete</button>
+                </div>
+            `;
+
+            taskList.appendChild(li);
+        });
+
+        updateDashboard();
+    }
+
+    function addTask() {
+        const text = taskInput.value.trim();
+
+        if (text === '') {
+            alert('Please enter a task!');
+            return;
+        }
+
+        const newTask = {
+            id: Date.now(),
+            text: text,
+            dueDate: dueDate.value,
+            dueTime: dueTime.value,
+            priority: priority.value,
+            category: category.value,
+            completed: false,
+            notified: false
+        };
+
+        tasks.push(newTask);
+        saveTasks();
+        renderTasks(filterTasks.value, searchTask.value);
+
+        taskInput.value = '';
+        dueDate.value = '';
+        dueTime.value = '';
+        priority.value = 'Medium';
+        category.value = 'Personal';
+    }
+
+    function updateDashboard() {
+        const total = tasks.length;
+        const completed = tasks.filter(t => t.completed).length;
+        const pending = total - completed;
+
+        totalTasksEl.textContent = total;
+        completedTasksEl.textContent = completed;
+        pendingTasksEl.textContent = pending;
+        taskCount.textContent = total;
+
+        const percent = total === 0 ? 0 : (completed / total) * 100;
+        progressBar.style.width = percent + '%';
+    }
+
+    addTaskBtn.addEventListener('click', addTask);
+
+    taskInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') addTask();
+    });
+
+    taskList.addEventListener('click', (e) => {
+        const li = e.target.closest('li');
+        if (!li) return;
+
+        const id = Number(li.dataset.id);
+        const task = tasks.find(t => t.id === id);
+
+        if (e.target.classList.contains('done-btn')) {
+            task.completed = !task.completed;
+            saveTasks();
+            renderTasks(filterTasks.value, searchTask.value);
+        }
+
+        if (e.target.classList.contains('delete-btn')) {
+            li.classList.add('task-fade-out');
+            setTimeout(() => {
+                tasks = tasks.filter(t => t.id !== id);
+                saveTasks();
+                renderTasks(filterTasks.value, searchTask.value);
+            }, 280);
+        }
+
+        if (e.target.classList.contains('edit-btn')) {
+            const newText = prompt('Edit your task:', task.text);
+            if (newText !== null && newText.trim() !== '') {
+                task.text = newText.trim();
+                saveTasks();
+                renderTasks(filterTasks.value, searchTask.value);
+            }
+        }
+    });
+
+    searchTask.addEventListener('input', () => {
+        renderTasks(filterTasks.value, searchTask.value);
+    });
+
+    filterTasks.addEventListener('change', () => {
+        renderTasks(filterTasks.value, searchTask.value);
+    });
+
+    clearAllBtn.addEventListener('click', () => {
+        if (confirm('Are you sure you want to delete all tasks?')) {
+            tasks = [];
+            saveTasks();
+            renderTasks();
+        }
+    });
+
+    // ===== Reminder: sound + notification =====
+    if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission();
+    }
+
+    setInterval(() => {
+        const now = new Date();
+        tasks.forEach(task => {
+            if (task.dueDate && task.dueTime && !task.completed && !task.notified) {
+                const due = new Date(`${task.dueDate}T${task.dueTime}`);
+                if (now >= due && now - due < 60000) {
+                    task.notified = true;
+                    saveTasks();
+
+                    reminderSound.play().catch(() => {});
+
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        new Notification('Task Reminder ⏰', {
+                            body: task.text
+                        });
+                    } else {
+                        alert(`⏰ Reminder: ${task.text}`);
+                    }
+                }
+            }
+        });
+    }, 30000);
+
+    renderTasks();
 
 });
-
-let gpa=0;
-
-if(totalCH>0){
-
-gpa=totalQP/totalCH;
-
-}
-
-document.getElementById("credits").innerHTML=
-"Total Credit Hours : "+totalCH;
-
-document.getElementById("quality").innerHTML=
-"Total Quality Points : "+totalQP.toFixed(2);
-
-document.getElementById("result").innerHTML=
-"Semester GPA : "+gpa.toFixed(2);
-
-}
-
-// Reset Table
-
-function resetTable(){
-
-tableBody.innerHTML="";
-
-document.getElementById("credits").innerHTML=
-"Total Credit Hours : 0";
-
-document.getElementById("quality").innerHTML=
-"Total Quality Points : 0.00";
-
-document.getElementById("result").innerHTML=
-"Semester GPA : 0.00";
-
-localStorage.removeItem("gpaTable");
-
-}
-
-// Save Data
-
-function saveData(){
-
-localStorage.setItem(
-"gpaTable",
-tableBody.innerHTML
-);
-
-}
-
-// Load Data Automatically
-
-window.onload=function(){
-
-let data=localStorage.getItem("gpaTable");
-
-if(data){
-
-tableBody.innerHTML=data;
-
-calculateGPA();
-
-}
-// ==============================
-// UE GPA Calculator Pro
-// Part 3
-// ==============================
-
-// Export Result as CSV
-function exportCSV(){
-
-let csv = "Course,CH,Total,Grade,GP,QP\n";
-
-document.querySelectorAll("#tableBody tr").forEach(row=>{
-
-let course = row.querySelector("input[type='text']").value;
-
-let ch = row.querySelector(".ch").value;
-
-let total = row.querySelector(".total").innerHTML;
-
-let grade = row.querySelector(".grade").innerHTML;
-
-let gp = row.querySelector(".gp").innerHTML;
-
-let qp = row.querySelector(".qp").innerHTML;
-
-csv += `${course},${ch},${total},${grade},${gp},${qp}\n`;
-
-});
-
-let blob = new Blob([csv], {type:"text/csv"});
-
-let link = document.createElement("a");
-
-link.href = URL.createObjectURL(blob);
-
-link.download = "UE_GPA_Result.csv";
-
-link.click();
-
-}
-
-// Calculate CGPA
-function calculateCGPA(){
-
-let previousCGPA = Number(document.getElementById("previousCGPA").value);
-
-let previousCH = Number(document.getElementById("previousCH").value);
-
-let semesterGPA = parseFloat(
-document.getElementById("result")
-.innerHTML.replace("Semester GPA : ","")
-);
-
-let currentCH = 0;
-
-document.querySelectorAll(".ch").forEach(input=>{
-
-currentCH += Number(input.value);
-
-});
-
-if((previousCH + currentCH) === 0){
-
-document.getElementById("cgpaResult").innerHTML =
-"CGPA = 0.00";
-
-return;
-
-}
-
-let cgpa =
-((previousCGPA * previousCH) +
-(semesterGPA * currentCH))
-/
-(previousCH + currentCH);
-
-document.getElementById("cgpaResult").innerHTML =
-"CGPA = " + cgpa.toFixed(2);
-
-}
-
-// First Row Automatically
-addRow();
-}
